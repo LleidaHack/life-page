@@ -736,6 +736,7 @@ export default function CompanyPortal() {
       );
     return (
       <Button
+        variant="outline"
         disabled={controlling}
         onClick={() => void nominateRibo(project.id)}
       >
@@ -1196,12 +1197,11 @@ export default function CompanyPortal() {
                               .includes(query.toLocaleLowerCase()),
                         )
                         .map((p) => (
-                          <article className="company-card" key={p.id}>
+                          <article
+                            className="company-card company-project-card"
+                            key={p.id}
+                          >
                             <h2>{p.title}</h2>
-                            {p.ribo_prize && (
-                              <strong>Opta al premi Josep Maria Ribó</strong>
-                            )}
-                            {riboControl(p)}
                             <p>
                               {p.team} ·{" "}
                               {p.note.version
@@ -1213,16 +1213,24 @@ export default function CompanyPortal() {
                                 ? "Sense puntuació"
                                 : `${p.note.score}/10`}
                             </p>
-                            <Button
-                              onClick={() =>
-                                navigate(() => {
-                                  setSelected(p.id);
-                                  setView("now");
-                                })
-                              }
-                            >
-                              Veure i anotar
-                            </Button>
+                            {p.ribo_prize && (
+                              <span className="company-ribo-tag">
+                                Opta al premi Josep Maria Ribó
+                              </span>
+                            )}
+                            <div className="company-card-actions">
+                              <Button
+                                onClick={() =>
+                                  navigate(() => {
+                                    setSelected(p.id);
+                                    setView("now");
+                                  })
+                                }
+                              >
+                                Veure i anotar
+                              </Button>
+                              {riboControl(p)}
+                            </div>
                           </article>
                         ))}
                     </div>

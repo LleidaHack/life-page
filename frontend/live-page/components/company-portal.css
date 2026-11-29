@@ -296,9 +296,40 @@
   }
 }
 
+/* Project cards share one layout: content on top, actions pinned to the bottom. */
+.company-project-card {
+  display: flex;
+  flex-direction: column;
+}
+.company-project-card h2 {
+  margin-bottom: 8px;
+}
+.company-project-card p {
+  margin: 4px 0;
+}
+.company-ribo-tag {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.company-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.company-card-actions > button,
+.company-ribo-sent > button {
+  width: 100%;
+}
 .company-ribo-sent {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
 }
