@@ -333,3 +333,109 @@
   gap: 10px;
   text-align: center;
 }
+
+.company-ribo-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.company-ribo-detail .company-ribo-tag {
+  margin-top: 0;
+}
+.company-ribo-detail .company-ribo-sent {
+  flex-direction: row;
+  align-items: center;
+}
+.company-ribo-detail .company-ribo-sent > button {
+  width: auto;
+}
+.company-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.company-gallery a {
+  display: block;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.company-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.company-markdown {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.company-portal .company-markdown h3,
+.company-portal .company-markdown h4 {
+  margin: 24px 0 8px;
+  font-weight: 700;
+  text-transform: none;
+}
+.company-portal .company-markdown h3 {
+  font-size: 18px;
+}
+.company-portal .company-markdown h4 {
+  font-size: 15px;
+}
+.company-markdown ul,
+.company-markdown ol {
+  margin: 8px 0 14px;
+  padding-left: 1.4em;
+}
+.company-markdown ul {
+  list-style: disc;
+}
+.company-markdown ol {
+  list-style: decimal;
+}
+.company-markdown li {
+  margin: 4px 0;
+}
+.company-markdown code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.07);
+  font-size: 0.92em;
+}
+.company-markdown pre {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.04);
+}
+.company-markdown pre code {
+  padding: 0;
+  background: none;
+}
+.company-markdown blockquote {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--ink);
+}
+.company-markdown a {
+  text-decoration: underline;
+}
+.company-markdown img {
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+.company-markdown hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+}
