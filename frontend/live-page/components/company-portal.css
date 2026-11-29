@@ -296,9 +296,254 @@
   }
 }
 
+/* Project cards share one layout: content on top, actions pinned to the bottom. */
+.company-project-card {
+  display: flex;
+  flex-direction: column;
+}
+.company-project-card h2 {
+  margin-bottom: 8px;
+}
+.company-project-card p {
+  margin: 4px 0;
+}
+.company-ribo-tag {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.company-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.company-card-actions > button,
+.company-ribo-sent > button {
+  width: 100%;
+}
 .company-ribo-sent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.company-ribo-detail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.company-ribo-detail .company-ribo-tag {
+  margin-top: 0;
+}
+.company-ribo-detail .company-ribo-sent {
+  flex-direction: row;
+  align-items: center;
+}
+.company-ribo-detail .company-ribo-sent > button {
+  width: auto;
+}
+.company-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.company-gallery button {
+  display: block;
+  padding: 0;
+  cursor: zoom-in;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.company-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.company-markdown {
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.company-portal .company-markdown h3,
+.company-portal .company-markdown h4 {
+  margin: 24px 0 8px;
+  font-weight: 700;
+  text-transform: none;
+}
+.company-portal .company-markdown h3 {
+  font-size: 18px;
+}
+.company-portal .company-markdown h4 {
+  font-size: 15px;
+}
+.company-markdown ul,
+.company-markdown ol {
+  margin: 8px 0 14px;
+  padding-left: 1.4em;
+}
+.company-markdown ul {
+  list-style: disc;
+}
+.company-markdown ol {
+  list-style: decimal;
+}
+.company-markdown li {
+  margin: 4px 0;
+}
+.company-markdown code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.07);
+  font-size: 0.92em;
+}
+.company-markdown pre {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.04);
+}
+.company-markdown pre code {
+  padding: 0;
+  background: none;
+}
+.company-markdown blockquote {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--ink);
+}
+.company-markdown a {
+  text-decoration: underline;
+}
+.company-markdown img {
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+.company-markdown hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+}
+
+/* Once a team is sent to the Josep Maria Ribó jury: it turns green, the
+   other prize entrants of this company turn red. */
+.company-project-card.company-ribo-chosen {
+  background: #c9f2c7;
+}
+.company-project-card.company-ribo-passed {
+  background: #f8c9c4;
+}
+
+.company-ribo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.company-ribo-panel h3 {
+  margin: 0;
+  text-transform: uppercase;
+}
+.company-ribo-panel p {
+  margin: 0;
+}
+.company-ribo-panel > button,
+.company-ribo-panel .company-ribo-sent > button {
+  width: 100%;
+}
+.company-ribo-chosen {
+  background: #c9f2c7;
+}
+.company-ribo-passed {
+  background: #f8c9c4;
+}
+
+.company-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 72px 32px;
+  background: rgb(0 0 0 / 0.85);
+}
+.company-viewer > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 2px solid var(--paper);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.company-viewer-bar {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--paper);
+  font-size: 14px;
+}
+.company-viewer-bar a {
+  color: var(--paper);
+  text-decoration: underline;
+}
+.company-viewer-bar button {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 2px solid var(--paper);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--paper);
+  font-size: 18px;
+  cursor: pointer;
+}
+.company-viewer-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 64px;
+  border: 2px solid var(--paper);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.4);
+  color: var(--paper);
+  font-size: 36px;
+  line-height: 1;
+  cursor: pointer;
+}
+.company-viewer-prev {
+  left: 12px;
+}
+.company-viewer-next {
+  right: 12px;
+}
+@media (max-width: 640px) {
+  .company-viewer {
+    padding: 56px 8px 16px;
+  }
+  .company-viewer-nav {
+    top: auto;
+    bottom: 16px;
+    transform: none;
+  }
 }

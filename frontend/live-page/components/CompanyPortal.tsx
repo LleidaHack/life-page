@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CompanyLogo from "./CompanyLogo";
+import Markdown from "./Markdown";
+import ImageViewer from "./ImageViewer";
 import "./live-theme.css";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -475,7 +477,8 @@ export default function CompanyPortal() {
     [view, setView] = useState("now"),
     [selected, setSelected] = useState<number | null>(null),
     [query, setQuery] = useState(""),
-    [onlyFavorites, setOnlyFavorites] = useState(false);
+    [onlyFavorites, setOnlyFavorites] = useState(false),
+    [viewer, setViewer] = useState<number | null>(null);
   const [pendingControl, setPendingControl] = useState<PendingControl | null>(
     null,
   );
@@ -576,6 +579,7 @@ export default function CompanyPortal() {
     (p) => p.room === activeRoom && p.state === "presenting",
   );
   const project = data?.projects.find((p) => p.id === selected);
+  useEffect(() => setViewer(null), [selected, view]);
   useEffect(() => {
     const next = current?.group_id ?? null;
     if (
@@ -736,6 +740,7 @@ export default function CompanyPortal() {
       );
     return (
       <Button
+        variant="outline"
         disabled={controlling}
         onClick={() => void nominateRibo(project.id)}
       >
@@ -944,9 +949,12 @@ export default function CompanyPortal() {
                           <span>{project.challenge}</span>
                           <h1>{project.title}</h1>
                           {project.ribo_prize && (
-                            <strong>Opta al premi Josep Maria Ribó</strong>
+                            <div className="company-ribo-detail">
+                              <span className="company-ribo-tag">
+                                Opta al premi Josep Maria Ribó
+                              </span>
+                            </div>
                           )}
-                          {riboControl(project)}
                           <p>
                             {project.team} · {project.members.join(", ")}
                           </p>
@@ -1004,30 +1012,58 @@ export default function CompanyPortal() {
                                 </p>
                               );
                             })}
-                            {project.materials?.gallery?.map(
-                              (link, i) =>
-                                safeUrl(link) && (
-                                  <p key={link}>
-                                    <a
-                                      href={link}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      Imatge {i + 1} ↗
-                                    </a>
-                                  </p>
-                                ),
-                            )}
                           </div>
+                          {!!project.materials?.gallery?.length && (
+                            <div className="company-gallery">
+                              {project.materials.gallery
+                                .filter((link) => safeUrl(link))
+                                .map((link, i) => (
+                                  <button
+                                    type="button"
+                                    key={link}
+                                    onClick={() => setViewer(i)}
+                                    aria-label={`Veure la imatge ${i + 1}`}
+                                  >
+                                    {/* Devpost hosts the images; next/image needs per-host config. */}
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={link}
+                                      alt={`Imatge ${i + 1} de ${project.title}`}
+                                      loading="lazy"
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  </button>
+                                ))}
+                            </div>
+                          )}
+                          {viewer !== null &&
+                            (() => {
+                              const images = (
+                                project.materials?.gallery || []
+                              ).filter((link) => safeUrl(link));
+                              return images[viewer] ? (
+                                <ImageViewer
+                                  images={images}
+                                  index={viewer}
+                                  title={project.title}
+                                  onChange={setViewer}
+                                  onClose={() => setViewer(null)}
+                                />
+                              ) : null;
+                            })()}
                           {project.materials?.technologies && (
                             <p>
                               <strong>Tecnologies</strong> ·{" "}
                               {project.materials.technologies}
                             </p>
                           )}
-                          <p className="company-description">
-                            {project.description || "Descripció no disponible."}
-                          </p>
+                          {project.description ? (
+                            <Markdown source={project.description} />
+                          ) : (
+                            <p className="company-description">
+                              Descripció no disponible.
+                            </p>
+                          )}
                         </article>
                       ) : (
                         <p>
@@ -1132,6 +1168,28 @@ export default function CompanyPortal() {
                           </Button>
                         )}
                       </section>
+                      {project?.ribo_prize && data.can_nominate_ribo && (
+                        <section
+                          className={`company-card company-ribo-panel${
+                            data.ribo_candidate_id
+                              ? project.id === data.ribo_candidate_id
+                                ? " company-ribo-chosen"
+                                : " company-ribo-passed"
+                              : ""
+                          }`}
+                          aria-label="Premi Josep Maria Ribó"
+                        >
+                          <h3>Premi Josep Maria Ribó</h3>
+                          <p>
+                            {data.ribo_candidate_id === project.id
+                              ? "Aquest és l’equip que heu enviat a fer la demo al jurat."
+                              : data.ribo_candidate_id
+                                ? `Ja heu enviat ${data.projects.find((p) => p.id === data.ribo_candidate_id)?.team}. Només en podeu enviar un.`
+                                : "Podeu enviar un sol equip a fer la demo al jurat, en qualsevol moment."}
+                          </p>
+                          {riboControl(project)}
+                        </section>
+                      )}
                       {project && (
                         <Notes
                           key={`${eventId}:${project.id}`}
@@ -1196,12 +1254,17 @@ export default function CompanyPortal() {
                               .includes(query.toLocaleLowerCase()),
                         )
                         .map((p) => (
-                          <article className="company-card" key={p.id}>
+                          <article
+                            className={`company-card company-project-card${
+                              p.ribo_prize && data.ribo_candidate_id
+                                ? p.id === data.ribo_candidate_id
+                                  ? " company-ribo-chosen"
+                                  : " company-ribo-passed"
+                                : ""
+                            }`}
+                            key={p.id}
+                          >
                             <h2>{p.title}</h2>
-                            {p.ribo_prize && (
-                              <strong>Opta al premi Josep Maria Ribó</strong>
-                            )}
-                            {riboControl(p)}
                             <p>
                               {p.team} ·{" "}
                               {p.note.version
@@ -1213,16 +1276,24 @@ export default function CompanyPortal() {
                                 ? "Sense puntuació"
                                 : `${p.note.score}/10`}
                             </p>
-                            <Button
-                              onClick={() =>
-                                navigate(() => {
-                                  setSelected(p.id);
-                                  setView("now");
-                                })
-                              }
-                            >
-                              Veure i anotar
-                            </Button>
+                            {p.ribo_prize && (
+                              <span className="company-ribo-tag">
+                                Opta al premi Josep Maria Ribó
+                              </span>
+                            )}
+                            <div className="company-card-actions">
+                              <Button
+                                onClick={() =>
+                                  navigate(() => {
+                                    setSelected(p.id);
+                                    setView("now");
+                                  })
+                                }
+                              >
+                                Veure i anotar
+                              </Button>
+                              {riboControl(p)}
+                            </div>
                           </article>
                         ))}
                     </div>
