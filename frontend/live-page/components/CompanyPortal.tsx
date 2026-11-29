@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CompanyLogo from "./CompanyLogo";
 import Markdown from "./Markdown";
+import ImageViewer from "./ImageViewer";
 import "./live-theme.css";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -476,7 +477,8 @@ export default function CompanyPortal() {
     [view, setView] = useState("now"),
     [selected, setSelected] = useState<number | null>(null),
     [query, setQuery] = useState(""),
-    [onlyFavorites, setOnlyFavorites] = useState(false);
+    [onlyFavorites, setOnlyFavorites] = useState(false),
+    [viewer, setViewer] = useState<number | null>(null);
   const [pendingControl, setPendingControl] = useState<PendingControl | null>(
     null,
   );
@@ -577,6 +579,7 @@ export default function CompanyPortal() {
     (p) => p.room === activeRoom && p.state === "presenting",
   );
   const project = data?.projects.find((p) => p.id === selected);
+  useEffect(() => setViewer(null), [selected, view]);
   useEffect(() => {
     const next = current?.group_id ?? null;
     if (
@@ -1012,28 +1015,42 @@ export default function CompanyPortal() {
                           </div>
                           {!!project.materials?.gallery?.length && (
                             <div className="company-gallery">
-                              {project.materials.gallery.map(
-                                (link, i) =>
-                                  safeUrl(link) && (
-                                    <a
-                                      key={link}
-                                      href={link}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      {/* Devpost hosts the images; next/image needs per-host config. */}
-                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                      <img
-                                        src={link}
-                                        alt={`Imatge ${i + 1} de ${project.title}`}
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer"
-                                      />
-                                    </a>
-                                  ),
-                              )}
+                              {project.materials.gallery
+                                .filter((link) => safeUrl(link))
+                                .map((link, i) => (
+                                  <button
+                                    type="button"
+                                    key={link}
+                                    onClick={() => setViewer(i)}
+                                    aria-label={`Veure la imatge ${i + 1}`}
+                                  >
+                                    {/* Devpost hosts the images; next/image needs per-host config. */}
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={link}
+                                      alt={`Imatge ${i + 1} de ${project.title}`}
+                                      loading="lazy"
+                                      referrerPolicy="no-referrer"
+                                    />
+                                  </button>
+                                ))}
                             </div>
                           )}
+                          {viewer !== null &&
+                            (() => {
+                              const images = (
+                                project.materials?.gallery || []
+                              ).filter((link) => safeUrl(link));
+                              return images[viewer] ? (
+                                <ImageViewer
+                                  images={images}
+                                  index={viewer}
+                                  title={project.title}
+                                  onChange={setViewer}
+                                  onClose={() => setViewer(null)}
+                                />
+                              ) : null;
+                            })()}
                           {project.materials?.technologies && (
                             <p>
                               <strong>Tecnologies</strong> ·{" "}
