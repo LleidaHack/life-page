@@ -691,11 +691,16 @@ export default function CompanyPortal() {
   async function nominateRibo(groupId: number | null) {
     if (controlling || !eventId || !data) return;
     const team = data.projects.find((p) => p.id === groupId)?.team;
+    const sent = data.projects.find(
+      (p) => p.id === data.ribo_candidate_id,
+    )?.team;
     if (
       !confirm(
         groupId === null
-          ? "Retirar el candidat al premi Josep Maria Ribó?"
-          : `Proposar ${team} com a candidat al premi Josep Maria Ribó? Anirà a fer la demo al jurat.`,
+          ? `Retirar ${sent} del premi Josep Maria Ribó?`
+          : sent
+            ? `Només podeu enviar un equip. Enviar ${team} a Josep Maria Ribó en lloc de ${sent}?`
+            : `Enviar ${team} a Josep Maria Ribó? Anirà a fer la demo al jurat del premi.`,
       )
     )
       return;
@@ -713,6 +718,30 @@ export default function CompanyPortal() {
       setControlling(false);
       void load().catch(() => {});
     }
+  }
+  function riboControl(project: Project) {
+    if (!project.ribo_prize || !data?.can_nominate_ribo) return null;
+    if (data.ribo_candidate_id === project.id)
+      return (
+        <div className="company-ribo-sent">
+          <strong>✓ Enviat a Josep Maria Ribó</strong>
+          <Button
+            variant="outline"
+            disabled={controlling}
+            onClick={() => void nominateRibo(null)}
+          >
+            Retirar
+          </Button>
+        </div>
+      );
+    return (
+      <Button
+        disabled={controlling}
+        onClick={() => void nominateRibo(project.id)}
+      >
+        Enviar a Josep Maria Ribó
+      </Button>
+    );
   }
   async function authenticate(e: React.FormEvent) {
     e.preventDefault();
@@ -917,22 +946,7 @@ export default function CompanyPortal() {
                           {project.ribo_prize && (
                             <strong>Opta al premi Josep Maria Ribó</strong>
                           )}
-                          {project.ribo_prize && data.can_nominate_ribo && (
-                            <p>
-                              {data.ribo_candidate_id === project.id ? (
-                                <strong>
-                                  ✓ El vostre candidat al premi Josep Maria Ribó
-                                </strong>
-                              ) : (
-                                <Button
-                                  disabled={controlling}
-                                  onClick={() => void nominateRibo(project.id)}
-                                >
-                                  Proposar com a candidat Ribó
-                                </Button>
-                              )}
-                            </p>
-                          )}
+                          {riboControl(project)}
                           <p>
                             {project.team} · {project.members.join(", ")}
                           </p>
@@ -1148,44 +1162,14 @@ export default function CompanyPortal() {
                     <h1>Projectes</h1>
                     {data.can_nominate_ribo &&
                       data.projects.some((p) => p.ribo_prize) && (
-                        <section
-                          className="company-card"
-                          aria-label="Candidat al premi Josep Maria Ribó"
-                        >
-                          <h2>Candidat al premi Josep Maria Ribó</h2>
-                          <p>
-                            Trieu un sol equip dels que opten al premi. Podeu
-                            triar-lo o canviar-lo en qualsevol moment, sense
-                            esperar que passin tots; anirà a fer la demo al
-                            jurat del premi.
-                          </p>
-                          <p>
-                            <strong>
-                              {data.projects.find(
-                                (p) => p.id === data.ribo_candidate_id,
-                              )?.team || "Encara no heu triat candidat"}
-                            </strong>
-                          </p>
-                          <select
-                            aria-label="Candidat Ribó"
-                            disabled={controlling}
-                            value={data.ribo_candidate_id ?? ""}
-                            onChange={(e) =>
-                              void nominateRibo(
-                                e.target.value ? Number(e.target.value) : null,
-                              )
-                            }
-                          >
-                            <option value="">Sense candidat</option>
-                            {data.projects
-                              .filter((p) => p.ribo_prize)
-                              .map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.team} · {p.title}
-                                </option>
-                              ))}
-                          </select>
-                        </section>
+                        <p role="status">
+                          Podeu enviar <strong>un sol equip</strong> dels que
+                          opten al premi Josep Maria Ribó a fer la demo al
+                          jurat, en qualsevol moment.{" "}
+                          {data.ribo_candidate_id
+                            ? `Enviat: ${data.projects.find((p) => p.id === data.ribo_candidate_id)?.team}.`
+                            : "Encara no n’heu enviat cap."}
+                        </p>
                       )}
                     <label>
                       Cercar
@@ -1217,6 +1201,7 @@ export default function CompanyPortal() {
                             {p.ribo_prize && (
                               <strong>Opta al premi Josep Maria Ribó</strong>
                             )}
+                            {riboControl(p)}
                             <p>
                               {p.team} ·{" "}
                               {p.note.version
