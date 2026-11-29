@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CompanyLogo from "./CompanyLogo";
+import Markdown from "./Markdown";
 import "./live-theme.css";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -945,9 +946,13 @@ export default function CompanyPortal() {
                           <span>{project.challenge}</span>
                           <h1>{project.title}</h1>
                           {project.ribo_prize && (
-                            <strong>Opta al premi Josep Maria Ribó</strong>
+                            <div className="company-ribo-detail">
+                              <span className="company-ribo-tag">
+                                Opta al premi Josep Maria Ribó
+                              </span>
+                              {riboControl(project)}
+                            </div>
                           )}
-                          {riboControl(project)}
                           <p>
                             {project.team} · {project.members.join(", ")}
                           </p>
@@ -1005,30 +1010,44 @@ export default function CompanyPortal() {
                                 </p>
                               );
                             })}
-                            {project.materials?.gallery?.map(
-                              (link, i) =>
-                                safeUrl(link) && (
-                                  <p key={link}>
+                          </div>
+                          {!!project.materials?.gallery?.length && (
+                            <div className="company-gallery">
+                              {project.materials.gallery.map(
+                                (link, i) =>
+                                  safeUrl(link) && (
                                     <a
+                                      key={link}
                                       href={link}
                                       target="_blank"
                                       rel="noreferrer"
                                     >
-                                      Imatge {i + 1} ↗
+                                      {/* Devpost hosts the images; next/image needs per-host config. */}
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={link}
+                                        alt={`Imatge ${i + 1} de ${project.title}`}
+                                        loading="lazy"
+                                        referrerPolicy="no-referrer"
+                                      />
                                     </a>
-                                  </p>
-                                ),
-                            )}
-                          </div>
+                                  ),
+                              )}
+                            </div>
+                          )}
                           {project.materials?.technologies && (
                             <p>
                               <strong>Tecnologies</strong> ·{" "}
                               {project.materials.technologies}
                             </p>
                           )}
-                          <p className="company-description">
-                            {project.description || "Descripció no disponible."}
-                          </p>
+                          {project.description ? (
+                            <Markdown source={project.description} />
+                          ) : (
+                            <p className="company-description">
+                              Descripció no disponible.
+                            </p>
+                          )}
                         </article>
                       ) : (
                         <p>
