@@ -42,6 +42,8 @@ type Snapshot = {
   rooms: string[];
   room_labels: Record<string, string>;
   finalized_at: string | null;
+  ribo_candidate_id?: number | null;
+  can_nominate_ribo?: boolean;
   projects: Project[];
   presentations: {
     id: number;
@@ -92,6 +94,12 @@ class PortalError extends Error {
                 "Inicia primer el cronòmetre.",
               "Judging is not open or room is paused":
                 "Les presentacions no estan obertes o la sala està en pausa.",
+              "That team already presented to the Josep Maria Ribó jury":
+                "L’equip candidat ja ha fet la demo al jurat Ribó; no es pot canviar.",
+              "Team is not entered in the Josep Maria Ribó prize":
+                "Aquest equip no opta al premi Josep Maria Ribó.",
+              "Only a team that has not entered can be absent":
+                "Aquest equip ja ha entrat a la sala.",
               "Invalid company credentials":
                 "Correu o contrasenya incorrectes.",
               "Company session expired":
@@ -652,6 +660,60 @@ export default function CompanyPortal() {
       setControlling(false);
     }
   }
+  async function markAbsent(turn: { id: number; version: number }) {
+    if (controlling || !eventId) return;
+    if (
+      !confirm("Marcar que aquest equip no s’ha presentat i avisar el següent?")
+    )
+      return;
+    setControlling(true);
+    setControlError("");
+    try {
+      await api(
+        `/events/${eventId}/presentations/${turn.id}/action`,
+        token,
+        "POST",
+        {
+          action: "absent",
+          version: turn.version,
+          operation_id: crypto.randomUUID(),
+        },
+      );
+    } catch (e) {
+      setControlError(
+        e instanceof Error ? e.message : "No s’ha pogut marcar l’absència.",
+      );
+    } finally {
+      setControlling(false);
+      void load().catch(() => {});
+    }
+  }
+  async function nominateRibo(groupId: number | null) {
+    if (controlling || !eventId || !data) return;
+    const team = data.projects.find((p) => p.id === groupId)?.team;
+    if (
+      !confirm(
+        groupId === null
+          ? "Retirar el candidat al premi Josep Maria Ribó?"
+          : `Proposar ${team} com a candidat al premi Josep Maria Ribó? Anirà a fer la demo al jurat.`,
+      )
+    )
+      return;
+    setControlling(true);
+    setControlError("");
+    try {
+      await api(`/events/${eventId}/ribo-candidate`, token, "PUT", {
+        group_id: groupId,
+      });
+    } catch (e) {
+      setControlError(
+        e instanceof Error ? e.message : "No s’ha pogut desar el candidat.",
+      );
+    } finally {
+      setControlling(false);
+      void load().catch(() => {});
+    }
+  }
   async function authenticate(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -855,6 +917,22 @@ export default function CompanyPortal() {
                           {project.ribo_prize && (
                             <strong>Opta al premi Josep Maria Ribó</strong>
                           )}
+                          {project.ribo_prize && data.can_nominate_ribo && (
+                            <p>
+                              {data.ribo_candidate_id === project.id ? (
+                                <strong>
+                                  ✓ El vostre candidat al premi Josep Maria Ribó
+                                </strong>
+                              ) : (
+                                <Button
+                                  disabled={controlling}
+                                  onClick={() => void nominateRibo(project.id)}
+                                >
+                                  Proposar com a candidat Ribó
+                                </Button>
+                              )}
+                            </p>
+                          )}
                           <p>
                             {project.team} · {project.members.join(", ")}
                           </p>
@@ -1006,19 +1084,30 @@ export default function CompanyPortal() {
                             )}
                           </div>
                         )}
-                        {!current && (
-                          <p>
-                            {(() => {
-                              const next = data.presentations.find(
-                                (p) =>
-                                  p.room === activeRoom && p.state === "called",
-                              );
-                              return next
-                                ? `Equip avisat: ${data.projects.find((p) => p.id === next.group_id)?.team || "següent equip"}. L’organització l’ha d’escanejar per entrar.`
-                                : "L’organització prepararà el següent equip.";
-                            })()}
-                          </p>
-                        )}
+                        {!current &&
+                          (() => {
+                            const next = data.presentations.find(
+                              (p) =>
+                                p.room === activeRoom && p.state === "called",
+                            );
+                            return (
+                              <>
+                                <p>
+                                  {next
+                                    ? `Equip avisat: ${data.projects.find((p) => p.id === next.group_id)?.team || "següent equip"}. L’organització l’ha d’escanejar per entrar. Si entra un altre equip, aquest torna a la cua.`
+                                    : "L’organització prepararà el següent equip."}
+                                </p>
+                                {next && (
+                                  <Button
+                                    disabled={controlling}
+                                    onClick={() => void markAbsent(next)}
+                                  >
+                                    No s’ha presentat
+                                  </Button>
+                                )}
+                              </>
+                            );
+                          })()}
                         {current && selected !== current.group_id && (
                           <Button
                             onClick={() =>
@@ -1057,6 +1146,47 @@ export default function CompanyPortal() {
                 {view === "projects" && (
                   <>
                     <h1>Projectes</h1>
+                    {data.can_nominate_ribo &&
+                      data.projects.some((p) => p.ribo_prize) && (
+                        <section
+                          className="company-card"
+                          aria-label="Candidat al premi Josep Maria Ribó"
+                        >
+                          <h2>Candidat al premi Josep Maria Ribó</h2>
+                          <p>
+                            Trieu un sol equip dels que opten al premi. Podeu
+                            triar-lo o canviar-lo en qualsevol moment, sense
+                            esperar que passin tots; anirà a fer la demo al
+                            jurat del premi.
+                          </p>
+                          <p>
+                            <strong>
+                              {data.projects.find(
+                                (p) => p.id === data.ribo_candidate_id,
+                              )?.team || "Encara no heu triat candidat"}
+                            </strong>
+                          </p>
+                          <select
+                            aria-label="Candidat Ribó"
+                            disabled={controlling}
+                            value={data.ribo_candidate_id ?? ""}
+                            onChange={(e) =>
+                              void nominateRibo(
+                                e.target.value ? Number(e.target.value) : null,
+                              )
+                            }
+                          >
+                            <option value="">Sense candidat</option>
+                            {data.projects
+                              .filter((p) => p.ribo_prize)
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.team} · {p.title}
+                                </option>
+                              ))}
+                          </select>
+                        </section>
+                      )}
                     <label>
                       Cercar
                       <Input
