@@ -439,3 +439,12 @@
   border: 0;
   border-top: 2px solid var(--ink);
 }
+
+/* Once a team is sent to the Josep Maria Ribó jury: it turns green, the
+   other prize entrants of this company turn red. */
+.company-project-card.company-ribo-chosen {
+  background: #c9f2c7;
+}
+.company-project-card.company-ribo-passed {
+  background: #f8c9c4;
+}

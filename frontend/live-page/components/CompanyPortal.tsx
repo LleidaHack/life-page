@@ -1217,7 +1217,13 @@ export default function CompanyPortal() {
                         )
                         .map((p) => (
                           <article
-                            className="company-card company-project-card"
+                            className={`company-card company-project-card${
+                              p.ribo_prize && data.ribo_candidate_id
+                                ? p.id === data.ribo_candidate_id
+                                  ? " company-ribo-chosen"
+                                  : " company-ribo-passed"
+                                : ""
+                            }`}
                             key={p.id}
                           >
                             <h2>{p.title}</h2>
