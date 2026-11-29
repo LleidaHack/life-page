@@ -448,3 +448,26 @@
 .company-project-card.company-ribo-passed {
   background: #f8c9c4;
 }
+
+.company-ribo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.company-ribo-panel h3 {
+  margin: 0;
+  text-transform: uppercase;
+}
+.company-ribo-panel p {
+  margin: 0;
+}
+.company-ribo-panel > button,
+.company-ribo-panel .company-ribo-sent > button {
+  width: 100%;
+}
+.company-ribo-chosen {
+  background: #c9f2c7;
+}
+.company-ribo-passed {
+  background: #f8c9c4;
+}

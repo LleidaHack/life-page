@@ -950,7 +950,6 @@ export default function CompanyPortal() {
                               <span className="company-ribo-tag">
                                 Opta al premi Josep Maria Ribó
                               </span>
-                              {riboControl(project)}
                             </div>
                           )}
                           <p>
@@ -1152,6 +1151,28 @@ export default function CompanyPortal() {
                           </Button>
                         )}
                       </section>
+                      {project?.ribo_prize && data.can_nominate_ribo && (
+                        <section
+                          className={`company-card company-ribo-panel${
+                            data.ribo_candidate_id
+                              ? project.id === data.ribo_candidate_id
+                                ? " company-ribo-chosen"
+                                : " company-ribo-passed"
+                              : ""
+                          }`}
+                          aria-label="Premi Josep Maria Ribó"
+                        >
+                          <h3>Premi Josep Maria Ribó</h3>
+                          <p>
+                            {data.ribo_candidate_id === project.id
+                              ? "Aquest és l’equip que heu enviat a fer la demo al jurat."
+                              : data.ribo_candidate_id
+                                ? `Ja heu enviat ${data.projects.find((p) => p.id === data.ribo_candidate_id)?.team}. Només en podeu enviar un.`
+                                : "Podeu enviar un sol equip a fer la demo al jurat, en qualsevol moment."}
+                          </p>
+                          {riboControl(project)}
+                        </section>
+                      )}
                       {project && (
                         <Notes
                           key={`${eventId}:${project.id}`}
