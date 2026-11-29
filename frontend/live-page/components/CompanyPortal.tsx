@@ -105,7 +105,10 @@ class PortalError extends Error {
             } as Record<string, string>
           )[detail] ||
             "No s’ha pogut completar l’operació. Revisa les dades i torna-ho a provar."
-        : "No s’ha pogut desar. Revisa la connexió i torna-ho a provar.",
+        : Array.isArray(detail) &&
+            detail.some((d) => d?.loc?.includes?.("password"))
+          ? "La contrasenya ha de tenir almenys 8 caràcters, una majúscula, una minúscula i un número."
+          : "No s’ha pogut desar. Revisa la connexió i torna-ho a provar.",
     );
   }
 }
@@ -755,6 +758,14 @@ export default function CompanyPortal() {
                 required
                 minLength={invite ? 8 : 1}
                 maxLength={256}
+                pattern={
+                  invite ? "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}" : undefined
+                }
+                title={
+                  invite
+                    ? "Almenys 8 caràcters, amb majúscules, minúscules i un número"
+                    : undefined
+                }
                 autoComplete={invite ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
